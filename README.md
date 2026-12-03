@@ -1,70 +1,88 @@
-# FrameSnap
+<div align="center">
+  <img src="assets/icon.png" alt="FrameSnap icon" width="128">
+  <h1>FrameSnap</h1>
+  <p>
+    A lightweight, native macOS app for scrubbing local videos frame by frame
+    and saving exact moments in full resolution.
+  </p>
+  <p>
+    <img
+      src="https://img.shields.io/badge/macOS-14.0%2B-000000?logo=apple&logoColor=white"
+      alt="macOS 14.0+"
+    >
+    <img
+      src="https://img.shields.io/badge/Swift-6.0-F05138?logo=swift&logoColor=white"
+      alt="Swift 6.0"
+    >
+    <img
+      src="https://img.shields.io/badge/dependencies-0-brightgreen"
+      alt="Zero dependencies"
+    >
+    <a href="./LICENSE"
+      ><img
+        src="https://img.shields.io/badge/license-MIT-blue"
+        alt="MIT License"
+      ></a
+    >
+  </p>
+  <p><strong>English</strong> | <a href="./README.zh-CN.md">简体中文</a></p>
+</div>
 
-一款轻量、原生的 macOS 视频精准挑帧保存工具。基于 SwiftUI 与 AVFoundation 构建，零第三方依赖，拖入本地视频即可逐帧定位任意瞬间并一键保存原画质图片。
+## Features
 
-## 核心特性
+- **Pure Native & Lightweight** — Built with SwiftUI, AVFoundation, and ImageIO with zero third-party dependencies (~2 MB `.app` bundle).
+- **Frame-Accurate Scrubbing** — Retina filmstrip timeline with zero-tolerance seeking, hover timestamp preview, and single-frame stepping based on the video's native frame rate.
+- **Instant Save & Copy** — One keypress (`S` or `⌘S`) extracts and saves the exact full-resolution frame without interrupting dialogs, or press `⌘C` to copy directly to the clipboard.
+- **Native macOS Design** — Unified toolbar, native right-side inspector for saved frames, standard Settings window (`⌘,`), and full Light / Dark Mode support.
 
-- **原生零依赖**：纯 Swift 6 + SwiftUI + AVFoundation + ImageIO，Apple Silicon 原生硬件解码，应用体积约 2 MB。
-- **精准逐帧定位**：胶片缩略图时间轴支持零容差拖拽定位与悬停预览，按视频真实帧率逐帧微调。
-- **极速一键直存**：不弹窗打断节奏，原分辨率无损提取并保存为 PNG 或 JPG（支持调节画质），自动按时间码命名防重名覆盖。
-- **原生 macOS 体验**：采用 Unified Toolbar、原生右侧 Inspector 检查器与标准偏好设置窗口（`⌘,`），完整自适应系统浅色 / 深色模式。
+## Quick Start
 
-## 快捷键
+Requires macOS 14.0+ and Xcode 16+ (Swift 6.0+) to build from source.
 
-| 操作 | 快捷键 |
-| :--- | :--- |
-| 打开本地视频 | `⌘O` |
-| 播放 / 暂停 | `Space` |
-| 上一帧 / 下一帧 | `←` / `→` |
-| 快退 / 快进 1 秒 | `Shift + ←` / `Shift + →` |
-| 瞬间保存当前帧 | `S` 或 `⌘S` |
-| 复制当前帧到剪贴板 | `⌘C` |
-| 打开偏好设置 | `⌘,` |
+```sh
+# 1. Clone the repository
+git clone https://github.com/HashCookie/FrameSnap.git
+cd FrameSnap
 
-## 系统要求
-
-- macOS 14.0+
-- Xcode 16+ / Swift 6.0+（仅源码编译时需要）
-
-## 构建与运行
-
-```bash
-# 直接运行开发版
-swift run
-
-# 运行单元测试
-swift test
-
-# 编译 Release 并打包为可双击运行的 dist/FrameSnap.app
+# 2. Build and package dist/FrameSnap.app
 ./scripts/build_app.sh
+
+# 3. Launch the app (or drag dist/FrameSnap.app into /Applications)
 open dist/FrameSnap.app
 ```
 
-## 项目结构
+Drag and drop any local video (`MP4`, `MOV`, `M4V`) into the window—or press `⌘O`—to start picking frames.
 
-```text
-FrameSnap/
-├── Package.swift
-├── scripts/
-│   └── build_app.sh                       # Release 编译、图标生成与 Ad-Hoc 签名打包脚本
-├── Sources/
-│   ├── FrameSnapCore/                     # 核心业务库（可独立测试）
-│   │   ├── Models/ExportSettings.swift    # 导出格式、画质与保存目录持久化
-│   │   └── Services/FrameExtractor.swift  # AVAssetImageGenerator 精确截帧与 ImageIO 编码
-│   └── FrameSnap/                         # macOS 应用层
-│       ├── FrameSnapApp.swift             # 应用入口、菜单命令与 Settings 场景
-│       ├── ViewModels/VideoPlayerViewModel.swift
-│       └── Views/
-│           ├── ContentView.swift          # 主界面与 Unified Toolbar
-│           ├── PlayerCanvasView.swift     # AVPlayerLayer 画布封装
-│           ├── TimelineScrubber.swift     # 胶片缩略图时间轴与无边框媒体控制按钮
-│           ├── SavedFramesInspectorView.swift # 右侧已保存检查器
-│           └── SettingsView.swift         # 导出 Popover 与偏好设置窗口
-└── Tests/
-    └── FrameSnapTests/
-        └── FrameExtractorTests.swift      # 时间码、命名防重、编码及端到端截帧测试
+## Keyboard Shortcuts
+
+| Action                      | Shortcut                |
+| --------------------------- | ----------------------- |
+| Open local video            | `⌘O`                    |
+| Play / Pause                | `Space`                 |
+| Previous / Next frame       | `←` / `→`               |
+| Jump backward / forward 1s  | `Shift + ←` / `Shift + →` |
+| Save current frame          | `S` or `⌘S`             |
+| Copy current frame          | `⌘C`                    |
+| Open Settings               | `⌘,`                    |
+
+## Export & Settings
+
+Click the format button in the toolbar (or press `⌘,`) to configure export preferences:
+
+- **Format** — Lossless `PNG` or `JPG` with adjustable quality (50%–100%, default 90%).
+- **Output Directory** — Save to a custom folder (defaults to `~/Desktop/FrameSnap`) or alongside the source video.
+- **Collision-Free Naming** — Files are named `{video}_{MM-SS-mmm}.{ext}` with automatic numeric suffixes when capturing the same timestamp twice.
+
+## Development
+
+```sh
+# Run in debug mode
+swift run
+
+# Run unit and end-to-end extraction tests
+swift test
 ```
 
 ## License
 
-MIT
+[MIT](./LICENSE)

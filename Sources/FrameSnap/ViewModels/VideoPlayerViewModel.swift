@@ -132,17 +132,17 @@ final class VideoPlayerViewModel {
                     }
                 }
 
-                self.thumbnailTask = Task.detached(priority: .utility) { [weak self] in
-                    let thumbs = await FrameExtractor.generateTimelineThumbnails(
-                        from: asset,
-                        durationSeconds: loadedMetadata.durationSeconds,
-                        count: 14,
-                        maxPixelWidth: 320
-                    )
-                    await MainActor.run {
-                        if !Task.isCancelled {
-                            self?.timelineThumbnails = thumbs
-                        }
+                self.thumbnailTask = Task { [weak self] in
+                    let thumbs = await Task.detached(priority: .utility) {
+                        await FrameExtractor.generateTimelineThumbnails(
+                            from: asset,
+                            durationSeconds: loadedMetadata.durationSeconds,
+                            count: 14,
+                            maxPixelWidth: 320
+                        )
+                    }.value
+                    if !Task.isCancelled {
+                        self?.timelineThumbnails = thumbs
                     }
                 }
             } catch {
@@ -229,33 +229,33 @@ final class VideoPlayerViewModel {
         isCapturing = true
         triggerShutterFlash()
 
-        Task.detached(priority: .userInitiated) {
+        Task { [weak self] in
             do {
-                let cgImage = try await FrameExtractor.extractFrame(from: asset, at: captureTime)
-                let savedURL = try FrameExtractor.saveFrame(
-                    cgImage,
-                    videoURL: videoURL,
-                    atSeconds: captureSeconds,
-                    config: config
-                )
-                let thumbnail = FrameExtractor.makeThumbnail(from: cgImage, maxPixelDimension: 480)
-                let record = SavedFrameRecord(
-                    fileURL: savedURL,
-                    timestampSeconds: captureSeconds,
-                    formattedTimestamp: FrameExtractor.formatTimestamp(captureSeconds),
-                    thumbnail: thumbnail
-                )
+                let record = try await Task.detached(priority: .userInitiated) {
+                    let cgImage = try await FrameExtractor.extractFrame(from: asset, at: captureTime)
+                    let savedURL = try FrameExtractor.saveFrame(
+                        cgImage,
+                        videoURL: videoURL,
+                        atSeconds: captureSeconds,
+                        config: config
+                    )
+                    let thumbnail = FrameExtractor.makeThumbnail(from: cgImage, maxPixelDimension: 480)
+                    return SavedFrameRecord(
+                        fileURL: savedURL,
+                        timestampSeconds: captureSeconds,
+                        formattedTimestamp: FrameExtractor.formatTimestamp(captureSeconds),
+                        thumbnail: thumbnail
+                    )
+                }.value
 
-                await MainActor.run {
-                    self.isCapturing = false
-                    self.savedFrames.insert(record, at: 0)
-                    self.showToast("已保存 \(savedURL.lastPathComponent)", fileURL: savedURL)
-                }
+                guard let self else { return }
+                self.isCapturing = false
+                self.savedFrames.insert(record, at: 0)
+                self.showToast("已保存 \(record.fileURL.lastPathComponent)", fileURL: record.fileURL)
             } catch {
-                await MainActor.run {
-                    self.isCapturing = false
-                    self.errorMessage = "保存失败：\(error.localizedDescription)"
-                }
+                guard let self else { return }
+                self.isCapturing = false
+                self.errorMessage = "保存失败：\(error.localizedDescription)"
             }
         }
     }
@@ -266,26 +266,27 @@ final class VideoPlayerViewModel {
         isCapturing = true
         triggerShutterFlash()
 
-        Task.detached(priority: .userInitiated) {
+        Task { [weak self] in
             do {
-                let cgImage = try await FrameExtractor.extractFrame(from: asset, at: captureTime)
-                await MainActor.run {
-                    let nsImage = NSImage(
-                        cgImage: cgImage,
-                        size: NSSize(width: cgImage.width, height: cgImage.height)
-                    )
-                    let pasteboard = NSPasteboard.general
-                    pasteboard.clearContents()
-                    pasteboard.writeObjects([nsImage])
+                let cgImage = try await Task.detached(priority: .userInitiated) {
+                    try await FrameExtractor.extractFrame(from: asset, at: captureTime)
+                }.value
 
-                    self.isCapturing = false
-                    self.showToast("已复制当前帧到剪贴板", fileURL: nil)
-                }
+                guard let self else { return }
+                let nsImage = NSImage(
+                    cgImage: cgImage,
+                    size: NSSize(width: cgImage.width, height: cgImage.height)
+                )
+                let pasteboard = NSPasteboard.general
+                pasteboard.clearContents()
+                pasteboard.writeObjects([nsImage])
+
+                self.isCapturing = false
+                self.showToast("已复制当前帧到剪贴板", fileURL: nil)
             } catch {
-                await MainActor.run {
-                    self.isCapturing = false
-                    self.errorMessage = "复制失败：\(error.localizedDescription)"
-                }
+                guard let self else { return }
+                self.isCapturing = false
+                self.errorMessage = "复制失败：\(error.localizedDescription)"
             }
         }
     }

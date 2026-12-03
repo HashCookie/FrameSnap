@@ -1,0 +1,70 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.0.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: meta
+        run: |
+          TAG="${{ inputs.tag || github.ref_name }}"
+          VERSION="${TAG#v}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Run tests
+        run: swift test
+
+      - name: Build Universal Binary and package release assets
+        run: |
+          chmod +x scripts/build_app.sh
+          ./scripts/build_app.sh --version "${{ steps.meta.outputs.version }}" --universal --package
+
+      - name: Verify Universal Binary architectures
+        run: |
+          lipo -info dist/FrameSnap.app/Contents/MacOS/FrameSnap
+          cat dist/SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          VERSION="${{ steps.meta.outputs.version }}"
+
+          cat > release-notes.md <<'NOTES'
+          ### Installation
+
+          1. Download `FrameSnap-vVERSION.dmg` (Universal: Apple Silicon & Intel) and drag **FrameSnap.app** into **Applications**.
+          2. Because this open-source app is ad-hoc signed without paid Apple notarization, run once if macOS Gatekeeper blocks the first launch:
+
+          ```sh
+          xattr -cr /Applications/FrameSnap.app
+          ```
+          NOTES
+          sed -i '' "s/VERSION/${VERSION}/g" release-notes.md
+
+          gh release create "$TAG" \
+            "dist/FrameSnap-v${VERSION}.dmg" \
+            "dist/FrameSnap-v${VERSION}.zip" \
+            "dist/SHA256SUMS.txt" \
+            --title "FrameSnap ${TAG}" \
+            --notes-file release-notes.md \
+            --generate-notes

@@ -5,6 +5,12 @@
     一款轻量、原生的 macOS 视频精准挑帧保存工具，支持逐帧定位任意瞬间并一键保存原画质图片。
   </p>
   <p>
+    <a href="https://github.com/HashCookie/FrameSnap/releases/latest"
+      ><img
+        src="https://img.shields.io/github/v/release/HashCookie/FrameSnap"
+        alt="GitHub Release"
+      ></a
+    >
     <img
       src="https://img.shields.io/badge/macOS-14.0%2B-000000?logo=apple&logoColor=white"
       alt="macOS 14.0+"
@@ -12,10 +18,6 @@
     <img
       src="https://img.shields.io/badge/Swift-6.0-F05138?logo=swift&logoColor=white"
       alt="Swift 6.0"
-    >
-    <img
-      src="https://img.shields.io/badge/dependencies-0-brightgreen"
-      alt="零依赖"
     >
     <a href="./LICENSE"
       ><img
@@ -29,24 +31,31 @@
 
 ## 核心特性
 
-- **原生轻量零依赖** — 基于 SwiftUI、AVFoundation 与 ImageIO 构建，无第三方依赖，打包体积仅约 2 MB。
+- **原生轻量零依赖** — 基于 SwiftUI、AVFoundation 与 ImageIO 构建，无第三方依赖，通用二进制打包体积仅约 2 MB。
 - **精准逐帧定位** — Retina 胶片缩略图时间轴支持零容差拖拽与悬停时间预览，按视频真实帧率逐帧微调。
 - **极速一键直存** — 按 `S` 或 `⌘S` 无弹窗瞬间保存原分辨率画面，或按 `⌘C` 直接复制到剪贴板。
 - **原生 macOS 体验** — 统一标题工具栏、右侧原生已保存检查器、标准偏好设置窗口（`⌘,`），完整自适应系统浅色 / 深色模式。
 
-## 快速开始
+## 安装使用
 
-从源码构建需要 macOS 14.0+ 及 Xcode 16+（Swift 6.0+）。
+### 从 Releases 直接下载（推荐）
+
+1. 前往 [GitHub Releases](https://github.com/HashCookie/FrameSnap/releases/latest) 下载最新的 `FrameSnap-v*.dmg`（支持 Apple Silicon 与 Intel 通用架构）。
+2. 双击打开 `.dmg`，将 **FrameSnap.app** 拖入 **Applications（应用程序）**。
+3. 由于本开源项目采用本地 Ad-Hoc 签名（未经付费 Apple 公证），首次打开如遇系统安全拦截，执行一次以下命令即可：
 
 ```sh
-# 1. 克隆仓库
+xattr -cr /Applications/FrameSnap.app
+```
+
+### 从源码构建
+
+需要 macOS 14.0+ 及 Xcode 16+（Swift 6.0+）。
+
+```sh
 git clone https://github.com/HashCookie/FrameSnap.git
 cd FrameSnap
-
-# 2. 编译并打包为 dist/FrameSnap.app
 ./scripts/build_app.sh
-
-# 3. 启动应用（也可直接将 dist/FrameSnap.app 拖入 /Applications）
 open dist/FrameSnap.app
 ```
 
@@ -54,15 +63,15 @@ open dist/FrameSnap.app
 
 ## 快捷键
 
-| 操作                 | 快捷键                    |
-| -------------------- | ------------------------- |
-| 打开本地视频         | `⌘O`                      |
-| 播放 / 暂停          | `Space`                   |
-| 上一帧 / 下一帧      | `←` / `→`                 |
-| 快退 / 快进 1 秒     | `Shift + ←` / `Shift + →` |
-| 瞬间保存当前帧       | `S` 或 `⌘S`               |
-| 复制当前帧到剪贴板   | `⌘C`                      |
-| 打开偏好设置         | `⌘,`                      |
+| 操作               | 快捷键                    |
+| ------------------ | ------------------------- |
+| 打开本地视频       | `⌘O`                      |
+| 播放 / 暂停        | `Space`                   |
+| 上一帧 / 下一帧    | `←` / `→`                 |
+| 快退 / 快进 1 秒   | `Shift + ←` / `Shift + →` |
+| 瞬间保存当前帧     | `S` 或 `⌘S`               |
+| 复制当前帧到剪贴板 | `⌘C`                      |
+| 打开偏好设置       | `⌘,`                      |
 
 ## 导出与设置
 
@@ -80,6 +89,9 @@ swift run
 
 # 运行单元测试与端到端截帧测试
 swift test
+
+# 编译通用二进制并生成 .dmg / .zip / SHA256SUMS.txt
+./scripts/build_app.sh --version 1.0.0 --universal --package
 ```
 
 ## License
